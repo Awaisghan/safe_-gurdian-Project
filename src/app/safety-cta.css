@@ -1,0 +1,35 @@
+.safety-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(#08182b35, #04102165), url('/images/night-campus.png') center 69% / cover no-repeat;
+  padding: 76px 24px 33px;
+  min-height: 285px;
+}
+.safety-cta::before {
+  content: "";
+  position: absolute;
+  top: -54px;
+  left: -5%;
+  width: 110%;
+  height: 88px;
+  background: linear-gradient(120deg, #fff, #fafbfe 55%, #fff);
+  border-radius: 0 0 50% 50%;
+  z-index: -1;
+}
+.safety-cta-content { position: relative; max-width: 850px; margin: auto; }
+.safety-cta h2 { margin: 0 0 10px; font-size: clamp(28px, 3.25vw, 42px); line-height: 1.15; letter-spacing: -1px; font-weight: 800; text-shadow: 0 2px 3px #0006; }
+.safety-cta h2 span { color: #fa3037; }
+.safety-cta p { font-size: 17px; line-height: 1.45; margin: 0; text-shadow: 0 1px 3px #0009; }
+.safety-cta-actions { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 20px; }
+.safety-cta .button { min-height: 45px; border-radius: 9px; font-size: 14px; padding-inline: 24px; }
+.safety-cta .secondary { background: #06122199; }
+@media (max-width: 600px) {
+  .safety-cta { padding: 66px 20px 36px; background-position: center bottom; }
+  .safety-cta p { font-size: 15px; }
+  .safety-cta-actions { gap: 10px; }
+  .safety-cta .button { padding-inline: 16px; font-size: 13px; }
+}
+@media (max-width: 350px) { .safety-cta-actions { flex-direction: column; } }

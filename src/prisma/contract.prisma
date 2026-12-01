@@ -1,0 +1,166 @@
+// use prisma-8
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum PriorityLevel {
+  Primary
+  Secondary
+}
+
+enum AlertStatus {
+  Validating
+  Analyzing
+  Pending
+  Notifying
+  Escalating
+  Acknowledged
+  Resolved
+  Cancelled
+  Failed
+}
+
+enum TriggerSource {
+  SOSButton
+  SilentMode
+}
+
+enum ConfidenceLevel {
+  High
+  Medium
+  Low
+}
+
+enum NotificationChannel {
+  Email
+  SMS
+  Push
+}
+
+enum DeliveryStatus {
+  Pending
+  Sent
+  Delivered
+  Failed
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id           Int              @id @default(autoincrement())
+  email        String           @unique
+  username     String?          @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  address      String?
+  createdAt    DateTime         @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  contacts          EmergencyContact[]
+  alerts            Alert[]
+  settings          UserSetting?
+  auditLogs         AuditLog[]
+  passwordResetOtps PasswordResetOtp[]
+}
+
+model EmergencyContact {
+  id           Int            @id @default(autoincrement())
+  userId       Int
+  name         String
+  phone        String
+  email        String
+  relationship String
+  priority     PriorityLevel  @default(Primary)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+}
+
+model Alert {
+  id             Int             @id @default(autoincrement())
+  alertCode      String          @unique
+  userId         Int
+  alertType      String
+  triggerSource  TriggerSource   @default(SOSButton)
+  description    String?
+  latitude       Float?
+  longitude      Float?
+  locationLabel  String?
+  status         AlertStatus     @default(Validating)
+  aiConfidence   ConfidenceLevel?
+  confidenceScore Int?
+  createdAt      DateTime        @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications  Notification[]
+  escalations    Escalation[]
+}
+
+model Notification {
+  id           Int              @id @default(autoincrement())
+  alertId      Int
+  contactId    Int
+  channel      NotificationChannel
+  status       DeliveryStatus   @default(Pending)
+  errorMessage String?
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  createdAt    DateTime         @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  alert        Alert            @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  contact      EmergencyContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+}
+
+model Escalation {
+  id          Int          @id @default(autoincrement())
+  alertId     Int
+  level       Int
+  message     String
+  triggeredAt DateTime     @default(now()) @onCreate(now())
+  resolvedAt  DateTime?
+
+  alert       Alert        @relation(fields: [alertId], references: [id], onDelete: Cascade)
+}
+
+model UserSetting {
+  id                 Int     @id @default(autoincrement())
+  userId             Int     @unique
+  smsEnabled         Boolean @default(true)
+  emailEnabled       Boolean @default(true)
+  pushEnabled        Boolean @default(true)
+  silentModeDefault  Boolean @default(false)
+  autoShareLocation  Boolean @default(true)
+  countdownSeconds   Int     @default(3)
+  createdAt          DateTime @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  action     String
+  entityType String?
+  entityId   Int?
+  details    String?
+  timestamp  DateTime @default(now()) @onCreate(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetOtp {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  otpHash   String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
